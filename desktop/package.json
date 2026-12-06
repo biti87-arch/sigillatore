@@ -1,0 +1,21 @@
+{
+  "name": "sigillatore",
+  "productName": "Sigillatore",
+  "version": "1.0.0",
+  "description": "Banco e Mazzo del Sigillatore (Collana)",
+  "author": "Collana",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "it.collana.sigillatore",
+    "productName": "Sigillatore",
+    "files": ["main.js", "preload.js", "icon.png", "www/**/*"],
+    "win": { "target": ["portable", "nsis"], "icon": "icon.png" },
+    "portable": { "artifactName": "Sigillatore-${version}-portatile.exe" },
+    "nsis": { "artifactName": "Sigillatore-${version}-installazione.exe", "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "publish": null
+  }
+}
