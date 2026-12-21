@@ -509,9 +509,9 @@ function calcola() {
 
   // note
   const note = [];
-  if (sigillabile && !cons && $("d-resistente").checked) note.push("Carta resistente: se la prova fallisce di 5 o meno, la carta non va distrutta.");
+  if (sigillabile && !cons && csig !== 5 && $("d-resistente").checked) note.push("Carta resistente: se la prova fallisce di 5 o meno, la carta non va distrutta.");
   if (sigillabile && !cons && S.liv >= 10) note.push("Secondo tentativo: una volta al giorno puoi ripetere una prova fallita.");
-  if (sigillabile && !cons) note.push("Se la prova fallisce, la carta va distrutta.");
+  if (sigillabile && !cons) note.push(csig === 5 ? "Carta sigillo superiore: se la prova fallisce, la carta non va distrutta." : "Se la prova fallisce, la carta va distrutta.");
   note.push("Una creatura affascinata non conta come consenziente.");
   $("r-note").innerHTML = note.map(t => `<li class="info">${t}</li>`).join("");
 
