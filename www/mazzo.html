@@ -205,11 +205,13 @@ const parseGS = s => { s = String(s ?? "").trim(); const m = s.match(/^(\d+)\s*\
 const TIPI = ["Umanoide Mostruoso","Bestia Magica","Non Morto","Aberrazione","Animale","Costrutto","Drago","Esterno","Folletto","Gigante","Melma","Parassita","Umanoide","Vegetale"];
 const CARTE = ["Grezza","Incisa","Runica","Arcana","Suprema"];
 const MODELLI = [
-  ["A","Avanzato","+1"],["A","Gigante","+1"],["A","Stirpe superiore","GS della nuova forma"],
+  ["A","Avanzato","+1"],["A","Gigante","+1"],["A","Stirpe superiore","GS della nuova forma"],["A","Potenziamento meccanico","+1"],
   ["B","Celestiale","+0, +1 con 5+ DV"],["B","Immondo","+0, +1 con 5+ DV"],["B","Entropico","+0, +1 con 5+ DV"],["B","Risoluto","+0, +1 con 5+ DV"],
   ["C","Animale Fatato","+1"],["C","Creatura Fatata","+1, +2 con 10+ DV"],["C","Creatura Mutante","+1"],
   ["C","Mezzo-Drago","+2 (min. 3)"],["C","Mezzo-Celestiale","+1/+2/+3"],["C","Mezzo-Immondo","+1/+2/+3"]];
-const MOD_LIV = { "Avanzato": 4, "Gigante": 4, "Stirpe superiore": 4, "Celestiale": 8, "Immondo": 8, "Entropico": 8, "Risoluto": 8, "Animale Fatato": 7, "Creatura Fatata": 7, "Creatura Mutante": 7, "Mezzo-Drago": 11, "Mezzo-Celestiale": 11, "Mezzo-Immondo": 11 };
+const MOD_ARTEFICE = ["Avanzato", "Gigante", "Potenziamento meccanico"];   // Officina: i soli modelli per i Costrutti dell’Artefice
+const ENERGIE = ["acido", "elettricità", "freddo", "fuoco", "sonoro"];
+const MOD_LIV = { "Avanzato": 4, "Gigante": 4, "Stirpe superiore": 4, "Potenziamento meccanico": 4, "Celestiale": 8, "Immondo": 8, "Entropico": 8, "Risoluto": 8, "Animale Fatato": 7, "Creatura Fatata": 7, "Creatura Mutante": 7, "Mezzo-Drago": 11, "Mezzo-Celestiale": 11, "Mezzo-Immondo": 11 };
 
 function parseStat(txt) {
   let t = String(txt || "").replace(/\r/g, "").replace(/ /g, " ").replace(/[‐‑–]/g, "-").replace(/−/g, "-").replace(/[‒―]/g, "—")
@@ -450,6 +452,11 @@ function mat(c) {
     } else if (n === "Gigante") {
       e.gs = gsPiu(e.gs, 1); e.t = Math.min(8, e.t + 1); e.nat += 3; e.dadiSu++; add("For", 4); add("Cos", 4); add("Des", -2);
       e.riep.push("Gigante: taglia +1 categoria, +3 armatura naturale, dadi dei danni +1 categoria, For e Cos +4, Des −2, GS +1.");
+    } else if (n === "Potenziamento meccanico") {
+      e.gs = gsPiu(e.gs, 1); e.nat += 2; e.attacchi.push({ tipo: "schianto in più" });
+      e.difese.push(sc.energia ? `resistenza ${sc.energia} 10` : "resistenza 10 a un tipo di energia");
+      if (!sc.energia) e.avvisi.push("Potenziamento meccanico aggiunto senza scegliere l’energia: rimuovilo e riaggiungilo.");
+      e.riep.push(`Potenziamento meccanico: +2 armatura naturale, uno schianto aggiuntivo, resistenza ${sc.energia || "a un’energia"} 10, GS +1.`);
     } else if (AFF[n]) {
       const a = AFF[n], v = dv >= 11 ? 15 : dv >= 5 ? 10 : 5;
       e.gs = gsPiu(e.gs, dv >= 5 ? 1 : 0); e.sensi.push("scurovisione 18 m");
@@ -649,7 +656,7 @@ function scheda(c, g) {
   if (e.attacchi.length) {
     const txc = (num(s.bab) || 0) + e.M("For") + T_ATT[e.t] + g, b = e.M("For") + g, bb = b ? segno(b) : "";
     const tipi = [...new Set(e.attacchi.map(a => a.tipo))];
-    o.nuoviAtt = tipi.map(t => t === "artiglio" ? `2 artigli ${segno(txc)} (${D_ARTIGLIO[e.t]}${bb})` : t === "morso" ? `morso ${segno(txc)} (${D_MORSO[e.t]}${bb})` : `2 schianti ${segno(txc)} (${D_MORSO[e.t]}${bb})`).join(", ");
+    o.nuoviAtt = tipi.map(t => t === "artiglio" ? `2 artigli ${segno(txc)} (${D_ARTIGLIO[e.t]}${bb})` : t === "morso" ? `morso ${segno(txc)} (${D_MORSO[e.t]}${bb})` : t === "schianto in più" ? `1 schianto in più ${segno(txc)} (${D_ARTIGLIO[e.t]}${bb})` : `2 schianti ${segno(txc)} (${D_MORSO[e.t]}${bb})`).join(", ");
   }
   if (!e.attive) return { o, e };
   o.iniz = num(s.iniz) == null ? s.iniz : segno(num(s.iniz) + dm.Des + e.init);
@@ -745,6 +752,7 @@ function cella(k, v, b) { return `<div><span>${k.toUpperCase()}</span><b>${v == 
 const optCar = sel => CAR6.map(k => `<option ${k === sel ? "selected" : ""}>${k}</option>`).join("");
 function htmlScelte(n, c) {
   const dv = +c.dv || 0, opt = (arr, sel) => arr.map(x => `<option ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
+  if (n === "Potenziamento meccanico") return `<div class="fields"><label class="f">Resistenza 10 a<select id="s-en">${opt(ENERGIE)}</select></label></div>`;
   if (n === "Mezzo-Drago") return `<div class="fields"><label class="f">Varietà del drago<select id="s-var">${opt(Object.keys(VARIETA))}</select></label></div>`;
   if (n === "Mezzo-Celestiale" || n === "Mezzo-Immondo") return `<p class="note">Scegli le tre caratteristiche che ottengono +4; le altre ottengono +2.</p><div class="checks">${CAR6.map(k => `<label class="chk"><input type="checkbox" class="s-forte" value="${k}">${k}</label>`).join("")}</div>`;
   if (n === "Creatura Fatata") {
@@ -769,6 +777,7 @@ function htmlScelte(n, c) {
 }
 function leggiScelte(n, c) {
   const v = id => ($(id) || {}).value || "";
+  if (n === "Potenziamento meccanico") return { scelte: { energia: v("s-en") } };
   if (n === "Mezzo-Drago") return { scelte: { varieta: v("s-var") } };
   if (n === "Mezzo-Celestiale" || n === "Mezzo-Immondo") {
     const forti = [...document.querySelectorAll(".s-forte:checked")].map(x => x.value);
@@ -818,7 +827,7 @@ function renderDettaglio() {
   const tsv = v => v == null ? "—" : fmt(v);
   const line = (lab, v) => v ? `<p><span class="lab">${lab}</span> ${esc(v)}</p>` : "";
   const car = o.car || {}, car0 = s0.car || {};
-  const matOpts = MODELLI.map(([gr, n, gsTxt]) => `<option value="${n}" ${i.d.liv < MOD_LIV[n] ? "disabled" : ""}>${gr}. ${n} (GS ${gsTxt}${i.d.liv < MOD_LIV[n] ? `, dal ${MOD_LIV[n]}°` : ""})</option>`).join("");
+  const matOpts = MODELLI.filter(([, n]) => n !== "Potenziamento meccanico" || P.arch === "artefice").map(([gr, n, gsTxt]) => `<option value="${n}" ${i.d.liv < MOD_LIV[n] ? "disabled" : ""}>${gr}. ${n} (GS ${gsTxt}${i.d.liv < MOD_LIV[n] ? `, dal ${MOD_LIV[n]}°` : ""})</option>`).join("");
   const primo = MODELLI.find(([, n]) => i.d.liv >= MOD_LIV[n]);
   const ro = c.esempio ? "disabled" : "";
   const avv = avvisoMat; avvisoMat = null;
@@ -868,7 +877,7 @@ function renderDettaglio() {
     <div class="blk"><h3>Difesa</h3>${line("CA", o.ca)}
       <p><span class="lab">Punti Fatica</span> ${i.fat} · <span class="lab">Punti Ferita</span> ${i.fer} <span class="note">(totale ${i.tot})</span></p>
       <p><span class="lab">Tiri Salvezza</span> Tempra ${tsv(o.temp)}, Riflessi ${tsv(o.rifl)}, Volontà ${tsv(o.vol)}</p>${line("Difese", o.difese)}</div>
-    <div class="blk"><h3>Attacco</h3>${line("Velocità", o.vel)}${line("Mischia", o.mischia)}${o.nuoviAtt ? `<p><span class="lab">Attacchi naturali della maturazione</span> ${esc(o.nuoviAtt)} <span class="note">(se la creatura ha già questi attacchi, usa il danno migliore)</span></p>` : ""}${line("Distanza", o.distanza)}${line("Attacchi Speciali", o.attsp)}${line("Spazio", spazioPortata(o))}${o.magiche ? `<p class="pre">${esc(o.magiche)}</p>` : ""}${o.incantesimi ? `<p class="pre">${esc(o.incantesimi)}</p>` : ""}</div>
+    <div class="blk"><h3>Attacco</h3>${line("Velocità", o.vel)}${line("Mischia", o.mischia)}${o.nuoviAtt ? `<p><span class="lab">Attacchi naturali della maturazione</span> ${esc(o.nuoviAtt)} <span class="note">${e.attacchi.every(a => a.tipo === "schianto in più") ? "(si aggiunge agli attacchi che la creatura ha già)" : "(se la creatura ha già questi attacchi, usa il danno migliore)"}</span></p>` : ""}${line("Distanza", o.distanza)}${line("Attacchi Speciali", o.attsp)}${line("Spazio", spazioPortata(o))}${o.magiche ? `<p class="pre">${esc(o.magiche)}</p>` : ""}${o.incantesimi ? `<p class="pre">${esc(o.incantesimi)}</p>` : ""}</div>
     <div class="blk"><h3>Statistiche</h3><div class="stats6">${CAR6.map(k => cella(k, car[k], e.attive ? (car0[k] ?? null) : undefined)).join("")}</div>
       ${line("Iniziativa", o.iniz)}${line("Sensi", o.sensi)}${line("BAB", o.bab)}${line("BMC", o.bmc)}${line("DMC", o.dmc)}${line("Talenti", o.talenti)}${line("Abilità", o.abilita)}${line("Linguaggi", o.linguaggi)}${line("Qualità Speciali", o.qs)}</div>
     ${o.speciali ? `<div class="blk"><h3>Capacità speciali</h3><p class="pre">${esc(o.speciali).replace(/^(.{2,70}\((?:Str|Sop|Mag)[^)\n]*\))[ \t]*$/gm, "<b>$1</b>")}</p></div>` : ""}
@@ -910,6 +919,8 @@ function bindDettaglio(c) {
     if (mats.length >= i.matMax) return no(`Limite di maturazioni raggiunto (${i.matMax}).`);
     if (n !== "Stirpe superiore" && mats.some(x => x.modello === n)) return no(`${n} è già applicato: ogni modello si applica una sola volta.`);
     if ((gruppo === "B" || gruppo === "C") && mats.some(x => ["B", "C"].includes((MODELLI.find(y => y[1] === x.modello) || [])[0]))) return no("Una creatura può avere un solo modello tra Affinità e Retaggio.");
+    if (n === "Potenziamento meccanico" && !(P.arch === "artefice" && e0.tipo === "Costrutto")) return no("Potenziamento meccanico si applica solo ai Costrutti dell’Artefice.");
+    if (P.arch === "artefice" && e0.tipo === "Costrutto" && !MOD_ARTEFICE.includes(n)) return no("L’Artefice applica ai Costrutti solo Avanzato, Gigante e Potenziamento meccanico.");
     if (n === "Animale Fatato" && e0.tipo !== "Animale") return no("Animale Fatato si applica solo agli Animali.");
     if (n === "Creatura Fatata" && e0.tipo === "Animale") return no("Per gli Animali si usa Animale Fatato.");
     if (n === "Gigante" && e0.t >= 8) return no("Gigante non si applica alle creature Colossali.");

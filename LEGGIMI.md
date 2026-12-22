@@ -15,6 +15,7 @@ Nella pagina **Releases** ci sono le versioni `win-1.0.N` con due file: `Sigilla
 Ogni volta che si aggiorna il ramo `main`, GitHub Actions compila l'app (file `.github/workflows/apk.yml`) e pubblica una nuova release con l'APK. Si può avviare anche a mano da **Actions → Crea APK Android → Run workflow**.
 
 ## Struttura
+- Regole e testi allineati al manuale Sigillatore v2.4.6 (Potenziamento meccanico dell'Artefice compreso).
 - `www/` — le pagine dell'app (banco.html, mazzo.html), jsPDF e font locali, `js/bridge.js` (download da Golarion, salvataggio file, dati del Mazzo).
 - `android/` — progetto Android generato da Capacitor 6.
 - `desktop/` — app Windows (Electron 31): `main.js` apre `banco.html`; `preload.js` offre alle pagine la stessa interfaccia di `js/bridge.js` (schede di Golarion, salvataggio dei file, dati del Mazzo). Workflow `windows.yml`, release `win-1.0.N`.
