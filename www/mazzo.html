@@ -362,7 +362,7 @@ const SPAZIO = ["15 cm", "30 cm", "75 cm", "1,5 m", "1,5 m", "3 m", "4,5 m", "6 
 const PORTATA = ["0 m", "0 m", "0 m", "1,5 m", "1,5 m", "3 m (1,5 m se lunga)", "4,5 m (3 m se lunga)", "6 m (4,5 m se lunga)", "9 m (6 m se lunga)"];
 const DADI_SU = { "1d2": "1d3", "1d3": "1d4", "1d4": "1d6", "1d6": "1d8", "1d8": "2d6", "1d10": "2d8", "1d12": "3d6", "2d4": "2d6", "2d6": "3d6", "2d8": "3d8", "2d10": "4d8", "3d6": "4d6", "3d8": "4d8", "4d6": "6d6", "4d8": "6d8", "6d6": "8d6", "6d8": "8d8", "8d6": "12d6", "8d8": "12d8" };
 const D_MORSO = ["1", "1d2", "1d3", "1d4", "1d6", "1d8", "2d6", "2d8", "4d6"];
-const D_ARTIGLIO = ["1", "1", "1d2", "1d3", "1d4", "1d6", "1d8", "2d6", "2d8"];
+const D_ARTIGLIO = ["1", "1", "1d2", "1d3", "1d4", "1d6", "1d8", "2d6", "2d8"];   // anche per lo schianto
 const AB_CAR = { "Acrobazia": "Des", "Artista della Fuga": "Des", "Cavalcare": "Des", "Disattivare Congegni": "Des", "Furtività": "Des", "Rapidità di Mano": "Des", "Volare": "Des",
   "Nuotare": "For", "Scalare": "For", "Conoscenze": "Int", "Sapienza Magica": "Int", "Valutare": "Int", "Guarire": "Sag", "Intuizione": "Sag", "Percezione": "Sag", "Professione": "Sag",
   "Sopravvivenza": "Sag", "Camuffare": "Car", "Diplomazia": "Car", "Intimidire": "Car", "Intrattenere": "Car", "Raggirare": "Car", "Utilizzare Congegni Magici": "Car" };
@@ -656,7 +656,7 @@ function scheda(c, g) {
   if (e.attacchi.length) {
     const txc = (num(s.bab) || 0) + e.M("For") + T_ATT[e.t] + g, b = e.M("For") + g, bb = b ? segno(b) : "";
     const tipi = [...new Set(e.attacchi.map(a => a.tipo))];
-    o.nuoviAtt = tipi.map(t => t === "artiglio" ? `2 artigli ${segno(txc)} (${D_ARTIGLIO[e.t]}${bb})` : t === "morso" ? `morso ${segno(txc)} (${D_MORSO[e.t]}${bb})` : t === "schianto in più" ? `1 schianto in più ${segno(txc)} (${D_ARTIGLIO[e.t]}${bb})` : `2 schianti ${segno(txc)} (${D_MORSO[e.t]}${bb})`).join(", ");
+    o.nuoviAtt = tipi.map(t => t === "artiglio" ? `2 artigli ${segno(txc)} (${D_ARTIGLIO[e.t]}${bb})` : t === "morso" ? `morso ${segno(txc)} (${D_MORSO[e.t]}${bb})` : t === "schianto in più" ? `1 schianto in più ${segno(txc)} (${D_ARTIGLIO[e.t]}${bb})` : `2 schianti ${segno(txc)} (${D_ARTIGLIO[e.t]}${bb})`).join(", ");
   }
   if (!e.attive) return { o, e };
   o.iniz = num(s.iniz) == null ? s.iniz : segno(num(s.iniz) + dm.Des + e.init);
