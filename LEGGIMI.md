@@ -21,3 +21,6 @@ Ogni volta che si aggiorna il ramo `main`, GitHub Actions compila l'app (file `.
 - `desktop/` — app Windows (Electron 31): `main.js` apre `banco.html`; `preload.js` offre alle pagine la stessa interfaccia di `js/bridge.js` (schede di Golarion, salvataggio dei file, dati del Mazzo). Workflow `windows.yml`, release `win-1.0.N`.
 - `sorgenti/icone.py` — rigenera tutte le icone da `sorgenti/icona.jpg`.
 - `android/app/sigillatore.keystore` — chiave di firma: serve per installare gli aggiornamenti sopra la versione precedente. Non cancellarla.
+
+## Licenza
+Si può scaricare, usare e modificare gratuitamente; il programma e i testi originali non si possono vendere. Le regole di gioco sono distribuite con la Open Game License 1.0a. Dettagli in [LICENZE.md](LICENZE.md), testo completo in [OGL.md](OGL.md).
